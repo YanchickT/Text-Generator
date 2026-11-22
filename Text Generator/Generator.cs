@@ -36,5 +36,15 @@ namespace Text_Generator
                 }
             }
         }
+
+        public void Train(IEnumerable<string> text)
+        {
+
+        }
+
+        public string PredictNextWord()
+        {
+            return "some word";
+        }
     }
 }

@@ -6,13 +6,18 @@ namespace Text_Generator
 {
     internal class Generator
     {
+        //word and its ID
         Dictionary<string, int> wordIds;
+        //ID of context and dictionary of possible next words and their weights
         Dictionary<int, Dictionary<string, int>> weights;
+        //next free id for word
+        int lastId;
         
         public Generator()
         {
             wordIds = new Dictionary<string, int>();
             weights = new Dictionary<int, Dictionary<string, int>>();
+            lastId = 0;
         }
 
         public void PrintWeights()
@@ -39,7 +44,34 @@ namespace Text_Generator
 
         public void Train(IEnumerable<string> text)
         {
-
+            string? previous = null;
+            foreach (string word in text)
+            {
+                if (previous is null)
+                {   
+                    wordIds.Add(word, lastId);
+                    lastId++;
+                    weights.Add(wordIds[word], new Dictionary<string, int>());
+                }
+                else
+                {
+                    if (!wordIds.ContainsKey(word))
+                    {
+                        wordIds.Add(word, lastId);
+                        lastId++;
+                        weights.Add(wordIds[word], new Dictionary<string, int>());
+                    }
+                    if (weights[wordIds[previous]].ContainsKey(word))
+                    {
+                        weights[wordIds[previous]][word]++;
+                    }
+                    else
+                    {
+                        weights[wordIds[previous]].Add(word, 1);
+                    }
+                }
+                previous = word;
+            }
         }
 
         public string PredictNextWord()

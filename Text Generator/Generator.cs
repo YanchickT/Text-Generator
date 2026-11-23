@@ -74,7 +74,12 @@ namespace Text_Generator
             }
         }
 
-        public string PredictNextWord()
+        public string PredictNextWord(string context)
+        {
+            return "some word";
+        }
+        //pick a word using random and weights for probabilities
+        string PickWord(Dictionary<string, int> words)
         {
             return "some word";
         }

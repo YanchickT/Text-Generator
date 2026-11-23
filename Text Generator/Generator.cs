@@ -76,12 +76,32 @@ namespace Text_Generator
 
         public string PredictNextWord(string context)
         {
-            return "some word";
+            if (wordIds.ContainsKey(context))
+            {
+                return PickWord(weights[wordIds[context]]);
+            }
+            else
+            {
+                return "";
+            }
         }
         //pick a word using random and weights for probabilities
         string PickWord(Dictionary<string, int> words)
         {
-            return "some word";
+            int sum = 0;
+            foreach (var pair in words) sum += pair.Value;
+            var random = new Random();
+            int prediction = random.Next(sum);
+            string? ans = null;
+            foreach (var pair in words)
+            {
+                prediction -= pair.Value;
+                if (prediction <= 0)
+                {
+                    ans = pair.Key;
+                }
+            }
+            return ans ?? "error";
         }
     }
 }

@@ -8,14 +8,11 @@ namespace Text_Generator
     internal class Generator
     {
         //ID of context and dictionary of IDs of possible next words and their weights
-        public Dictionary<int, Dictionary<int, int>> weights;
-        //next free id for word
-        int lastId;
+        Dictionary<int, Dictionary<int, int>> weights;
         
         public Generator()
         {
             weights = new Dictionary<int, Dictionary<int, int>>();
-            lastId = 0;
         }
 
         public void PrintWeights()
@@ -40,17 +37,63 @@ namespace Text_Generator
 
         public void Train(IEnumerable<int> ids)
         {
-            
+            int previous = 0;
+            foreach (int id in ids)
+            {
+                if (!weights.ContainsKey(previous))
+                {
+                    weights.Add(previous, new Dictionary<int, int>() { [id] = 1 });
+                }
+                else if (!weights[previous].ContainsKey(id))
+                {
+                    weights[previous].Add(id, 1);
+                }
+                else
+                {
+                    weights[previous][id]++;
+                }
+                previous = id;
+            }
         }
 
-        public int PredictNextWord(int context)
+        //generates text of some specified length
+        public void GenerateText(int length)
         {
-            return 0;
+            if (weights.Count == 0)
+            {
+                Console.WriteLine("No data for generation");
+                return;
+            }
+            int context = 0;
+            for (int i = 0; i < length; i++)
+            {
+                if (!weights.ContainsKey(context))
+                {
+                    var rand = new Random();
+                    while (!weights.ContainsKey(context)) context = rand.Next(weights.Count);
+                }
+                context = PickWord(weights[context]);
+                Console.Write($"{context} ");
+                Thread.Sleep(500);
+            }
         }
+        
         //pick a word using random and weights for probabilities
         int PickWord(Dictionary<int, int> words)
         {
-            return 0;
+            int sum = 0;
+            foreach (var pair in words) sum += pair.Value;
+            var random = new Random();
+            int prediction = random.Next(sum);
+            foreach (var pair in words)
+            {
+                prediction -= pair.Value;
+                if (prediction <= 0)
+                {
+                    return pair.Key;
+                }
+            }
+            return -1;
         }
     }
 }

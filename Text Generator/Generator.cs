@@ -9,10 +9,12 @@ namespace Text_Generator
     {
         //ID of context and dictionary of IDs of possible next words and their weights
         Dictionary<int, Dictionary<int, int>> weights;
+        Random rand;
         
         public Generator()
         {
             weights = new Dictionary<int, Dictionary<int, int>>();
+            rand = new Random();
         }
 
         public void PrintWeights()
@@ -57,24 +59,21 @@ namespace Text_Generator
         }
 
         //generates text of some specified length
-        public void GenerateText(int length)
+        public IEnumerable<int> GenerateText(int length)
         {
             if (weights.Count == 0)
             {
-                Console.WriteLine("No data for generation");
-                return;
+                throw new Exception("No data for generation");
             }
             int context = 0;
             for (int i = 0; i < length; i++)
             {
                 if (!weights.ContainsKey(context))
                 {
-                    var rand = new Random();
-                    while (!weights.ContainsKey(context)) context = rand.Next(weights.Count);
+                    context = weights.Keys.ToArray()[rand.Next(weights.Count)];
                 }
                 context = PickWord(weights[context]);
-                Console.Write($"{context} ");
-                Thread.Sleep(500);
+                yield return context;
             }
         }
         
@@ -83,12 +82,11 @@ namespace Text_Generator
         {
             int sum = 0;
             foreach (var pair in words) sum += pair.Value;
-            var random = new Random();
-            int prediction = random.Next(sum);
+            int prediction = rand.Next(sum);
             foreach (var pair in words)
             {
                 prediction -= pair.Value;
-                if (prediction <= 0)
+                if (prediction < 0)
                 {
                     return pair.Key;
                 }
